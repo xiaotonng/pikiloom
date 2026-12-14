@@ -186,10 +186,16 @@ auth login` once to attach a token, or pass `GH_TOKEN` as a container env var.
 
 The base image **does not bundle Chrome** — a headless Chromium + Xvfb + fonts
 would push the image past 1 GB and the browser still wouldn't be useful for
-sites that require an interactive sign-in. Instead, pikiloom attaches to *any*
-external Chrome DevTools Protocol endpoint via `PIKILOOM_BROWSER_CDP_URL`.
-Setting that variable alone turns on browser tooling — you do **not** also need
-`PIKILOOM_BROWSER_ENABLED`.
+sites that require an interactive sign-in. Set `PIKILOOM_BROWSER_CDP_URL` to
+use an external Chrome DevTools Protocol endpoint. The variable enables browser
+tooling by default.
+
+The sidecar example uses an HTTP discovery URL. When an operator supplies a
+direct browser WebSocket URL, the MCP bridge passes that complete URL to
+Playwright. Verify the connection with a `browser_snapshot` on a test page.
+An HTTP `/json/version` check applies to the discovery URL. Use a private
+endpoint without embedded credentials, since the dashboard displays the
+configured URL.
 
 The recommended pattern is a Chromium sidecar (real browser + web-VNC for
 signing in) plus a tiny **socat CDP bridge**:
@@ -406,9 +412,13 @@ volumes:
 
 镜像本身不打包 Chrome（避免镜像膨胀到 1GB+，且容器里没显示器也用不起来）。
 推荐做法是起一个 Chromium 边车容器（带网页 VNC 给你登录用），再加一个 socat
-**CDP 桥接**，pikiloom 通过桥接端口接进去。只要设置了
-`PIKILOOM_BROWSER_CDP_URL`，浏览器工具就会自动打开，**无需**再设
-`PIKILOOM_BROWSER_ENABLED`：
+**CDP 桥接**，pikiloom 通过桥接端口接进去。设置
+`PIKILOOM_BROWSER_CDP_URL` 后，浏览器工具默认启用。
+
+下面的边车用 HTTP 地址发现 CDP 端点。如果提供的是浏览器 WebSocket 地址，
+MCP 桥会把完整地址传给 Playwright。请在测试页面运行一次
+`browser_snapshot`，确认能读取页面。HTTP 的 `/json/version` 检查适用于
+发现地址。控制台会显示配置的 URL，请使用位于私有网络且未内嵌凭据的端点：
 
 ```yaml
 services:

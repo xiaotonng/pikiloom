@@ -308,4 +308,15 @@ export const MCP_SERVERS: RecommendedMcpServer[] = [
     },
     iconSlug: 'perplexity',
   },
+  {
+    id: 'health-vietnam',
+    name: 'Health Vietnam',
+    description: 'Bilingual medical guides, 16 clinical & health calculators, and Vietnam healthcare directory (read-only, no API key)',
+    descriptionZh: '双语医学指南、16 项临床与健康计算器及越南医疗名录（只读服务，无需 API 密钥）',
+    category: 'data',
+    recommendedScope: 'global',
+    transport: { type: 'http', url: 'https://healthvietnam.com/mcp' },
+    auth: { type: 'none' },
+    homepage: 'https://github.com/healthvietnam/healthvietnam.com',
+  },
 ];
